@@ -65,21 +65,25 @@ export function Header() {
           </nav>
 
           <div className="flex items-center gap-2">
-            <Link
-              href="/book"
-              className="btn btn-primary btn-sm hidden sm:inline-flex"
-              aria-current={pathname.startsWith("/book") ? "page" : undefined}
-            >
-              Book a Slot
-              <ArrowRight size={16} />
-            </Link>
-            <Link
-              href="/book"
-              className="btn btn-primary btn-sm px-3 sm:hidden"
-              aria-label="Book a slot"
-            >
-              Book
-            </Link>
+            <span className="hidden sm:inline-flex">
+              <Link
+                href="/book"
+                className="btn btn-primary btn-sm"
+                aria-current={pathname.startsWith("/book") ? "page" : undefined}
+              >
+                Book a Slot
+                <ArrowRight size={16} />
+              </Link>
+            </span>
+            <span className="sm:hidden">
+              <Link
+                href="/book"
+                className="btn btn-primary btn-sm px-3"
+                aria-label="Book a slot"
+              >
+                Book
+              </Link>
+            </span>
             <button
               type="button"
               onClick={() => setOpen((value) => !value)}

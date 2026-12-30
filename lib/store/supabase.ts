@@ -26,12 +26,15 @@ import type {
   Catalog,
   NextAvailableSlot,
   PackageDef,
-  PricingUpdateInput,
   PublicBookingSummary,
   VehicleType,
 } from "@/lib/types";
 import { groupForVehicle } from "@/lib/vehicles";
-import type { BlockInput, CreateBookingInput } from "@/lib/validation";
+import type {
+  BlockInput,
+  CreateBookingInput,
+  PricingUpdateInput,
+} from "@/lib/validation";
 import { normalizePhone } from "@/lib/validation-helpers";
 import {
   ACTIVE_BOOKING_STATUSES,
