@@ -1,4 +1,65 @@
-# F1 Water Wash — Full-Stack Website, API & Database (v1.4)
+# F1 Car Wash — Velachery
+
+Mobile-first booking app for a one-operator doorstep car and bike wash in Velachery, Chennai.
+Next.js (App Router) + Tailwind CSS + Supabase (PostgreSQL + row-level security).
+
+## Pages
+
+| Path | Who | What it does |
+| :--- | :--- | :--- |
+| `/` | Customers | Hero, live "Next Available Slot", 3-step "How It Works", packages, service area |
+| `/services` | Customers | Cars (Hatchback / Sedan / SUV) and Two-Wheelers (Bike / Scooter) price board and add-ons |
+| `/book` | Customers | 3-step booking: service + add-ons, live date/time slots, details and payment, then confirmation with UPI copy button and WhatsApp share |
+| `/track` | Customers | Booking lookup by booking ID or mobile number (Confirmed / On the Way / Completed) |
+| `/admin-login` | Operator only | Hidden sign-in page (not linked in the public nav or footer) |
+| `/admin` | Operator only | Daily schedule with Call / WhatsApp / Maps, status updater, block days or hours, earnings summary, editable prices |
+
+## Run locally
+
+```bash
+npm install
+cp .env.example .env.local   # fill in values (see below)
+npm run dev                  # http://localhost:3000
+```
+
+If `NEXT_PUBLIC_SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` are both blank, the app
+uses a local JSON file (`.data/local-db.json`) so you can preview every screen. In that
+mode the first admin sign-in uses `ADMIN_EMAIL` and `ADMIN_PASSWORD` (defaults:
+`admin@f1carwash.in` / `F1CarWash@2026`). Set a real secret and password in production.
+
+## Supabase setup
+
+1. Create a project at supabase.com.
+2. Open **SQL Editor** and run the full contents of [`supabase/schema.sql`](supabase/schema.sql).
+   It creates the tables, indexes, RLS policies, the `create_booking` RPC and the default
+   price board. It is safe to run again.
+3. Fill `.env.local` from `.env.example`:
+   - `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` — Project Settings → API.
+   - `SUPABASE_SERVICE_ROLE_KEY` — Project Settings → API (server only, never prefix with `NEXT_PUBLIC_`).
+   - `ADMIN_SESSION_SECRET` — at least 32 random characters.
+   - `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `ADMIN_NAME` — the operator account.
+   - `NEXT_PUBLIC_WHATSAPP_NUMBER`, `NEXT_PUBLIC_BUSINESS_PHONE`, `NEXT_PUBLIC_UPI_ID`, `NEXT_PUBLIC_UPI_NAME`, `NEXT_PUBLIC_SITE_URL`.
+4. Create the admin account: `npm run db:seed`.
+5. Open `/admin-login` and sign in.
+
+## Security
+
+- Admin sign-in uses a bcrypt-hashed password and an HTTP-only, signed JWT session cookie.
+- Every `/api/admin/*` route checks the session and the request origin.
+- RLS is enabled on every table. Public (anon) access can read the price board, blocked
+  days and a non-sensitive `public_slot_availability` view (booking date, time and
+duration only), and can insert a new booking. Public users can never read other
+  customers' phone numbers, addresses or vehicle numbers.
+- All input is validated with Zod on the server; the booking price is recalculated on the
+  server (and inside the `create_booking` RPC) so prices cannot be tampered with.
+- Slots already booked, the 30-minute travel buffer and blocked days/hours are enforced
+  in the availability API and again in the RPC.
+
+---
+
+# Legacy reference — F1 Water Wash (FastAPI + Firebase variant, v1.4)
+
+Responsive doorstep car & bike water washing website built strictly in a **red, white, and black** motorsport-inspired palette, with **100% original placeholder branding and unbranded photography** (zero third-party company logos, trademarks, or decals), now powered by a **Python FastAPI + PostgreSQL (SQLAlchemy 2.0 + Alembic)** backend.
 
 Responsive doorstep car & bike water washing website built strictly in a **red, white, and black** motorsport-inspired palette, with **100% original placeholder branding and unbranded photography** (zero third-party company logos, trademarks, or decals), now powered by a **Python FastAPI + PostgreSQL (SQLAlchemy 2.0 + Alembic)** backend.
 

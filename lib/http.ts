@@ -16,12 +16,31 @@ export function getClientIp(request: Request): string {
  * Requests without an Origin header (curl, server-to-server) are allowed.
  */
 export function isSameOrigin(request: Request): boolean {
+  // Browsers label same-origin fetches explicitly. This also works behind
+  // preview proxies that rewrite the Host header.
+  if (request.headers.get("sec-fetch-site") === "same-origin") return true;
   const origin = request.headers.get("origin");
   if (!origin) return true;
   try {
-    const originHost = new URL(origin).host;
-    const host = request.headers.get("x-forwarded-host") || request.headers.get("host");
-    return Boolean(host) && originHost === host;
+    const originUrl = new URL(origin);
+    const candidates = new Set<string>();
+    for (const header of ["x-forwarded-host", "host"]) {
+      const value = request.headers.get(header);
+      if (!value) continue;
+      for (const part of value.split(",")) {
+        const host = part.trim().toLowerCase();
+        if (host) candidates.add(host.split(":")[0]);
+      }
+    }
+    const siteUrl = process.env.NEXT_PUBLIC_SITE_URL?.trim();
+    if (siteUrl) {
+      try {
+        candidates.add(new URL(siteUrl).hostname.toLowerCase());
+      } catch {
+        // ignore a malformed site URL
+      }
+    }
+    return candidates.has(originUrl.hostname.toLowerCase());
   } catch {
     return false;
   }
@@ -48,8 +67,24 @@ export function zodErrorResponse(error: ZodError): NextResponse {
   return errorResponse("VALIDATION_ERROR", "Please check the highlighted fields.", 422, fields);
 }
 
+/**
+ * Next/Turbopack can load this module and the store in separate server chunks,
+ * so `instanceof` alone is not reliable. Fall back to a shape check on the
+ * class name and error code.
+ */
+function isStoreError(error: unknown): error is StoreError {
+  if (error instanceof StoreError) return true;
+  return (
+    typeof error === "object" &&
+    error !== null &&
+    ((error as { constructor?: { name?: unknown } }).constructor?.name === "StoreError" ||
+      (error as { name?: unknown }).name === "StoreError") &&
+    typeof (error as { code?: unknown }).code === "string"
+  );
+}
+
 export function storeErrorResponse(error: unknown): NextResponse {
-  if (error instanceof StoreError) {
+  if (isStoreError(error)) {
     switch (error.code) {
       case "SLOT_TAKEN":
       case "SLOT_BLOCKED":

@@ -5,10 +5,13 @@ import type {
   BookingConfirmation,
   Catalog,
   NextAvailableSlot,
-  PricingUpdateInput,
   PublicBookingSummary,
 } from "@/lib/types";
-import type { BlockInput, CreateBookingInput } from "@/lib/validation";
+import type {
+  BlockInput,
+  CreateBookingInput,
+  PricingUpdateInput,
+} from "@/lib/validation";
 
 export type StoreErrorCode =
   | "SLOT_TAKEN"

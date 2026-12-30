@@ -35,11 +35,14 @@ import type {
   BookingStatus,
   Catalog,
   NextAvailableSlot,
-  PricingUpdateInput,
   PublicBookingSummary,
 } from "@/lib/types";
 import { groupForVehicle, VEHICLES } from "@/lib/vehicles";
-import type { BlockInput, CreateBookingInput } from "@/lib/validation";
+import type {
+  BlockInput,
+  CreateBookingInput,
+  PricingUpdateInput,
+} from "@/lib/validation";
 import { normalizePhone } from "@/lib/validation-helpers";
 import { ACTIVE_BOOKING_STATUSES, computeEarnings, toPublicBookingSummary } from "@/lib/store/shared";
 import { StoreError, type DataStore } from "@/lib/store/types";

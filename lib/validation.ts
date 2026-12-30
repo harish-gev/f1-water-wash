@@ -83,6 +83,19 @@ export type BookingDetailsInput = z.infer<typeof bookingDetailsSchema>;
 export const createBookingSchema = z
   .object({
     ...detailsShape,
+    bookingDate: z
+      .string()
+      .regex(DATE_RE, "Choose a valid booking date")
+      .refine((value) => {
+        const [y, m, d] = value.split("-").map(Number);
+        const dt = new Date(Date.UTC(y, m - 1, d));
+        return (
+          dt.getUTCFullYear() === y &&
+          dt.getUTCMonth() === m - 1 &&
+          dt.getUTCDate() === d
+        );
+      }, "Invalid calendar date"),
+    slotTime: z.string().regex(TIME_RE, "Choose a valid time slot"),
     vehicleType: vehicleTypeSchema,
     packageSlug: z.string().trim().min(1, "Choose a wash package").max(60),
     addonSlugs: z
