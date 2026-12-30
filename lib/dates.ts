@@ -94,6 +94,13 @@ export function formatDateShort(dateISO: string): string {
   }).format(isoToUTCDate(dateISO));
 }
 
+export function formatMonthShort(dateISO: string): string {
+  return new Intl.DateTimeFormat("en-IN", {
+    month: "short",
+    timeZone: "UTC",
+  }).format(isoToUTCDate(dateISO));
+}
+
 export function formatWeekday(dateISO: string): string {
   return new Intl.DateTimeFormat("en-IN", {
     weekday: "short",

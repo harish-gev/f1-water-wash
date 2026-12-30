@@ -125,6 +125,14 @@ export function WhatsApp(props: IconProps) {
   );
 }
 
+export function MessageCircle(props: IconProps) {
+  return (
+    <Svg {...props}>
+      <path d="M20.5 11.5a8.3 8.3 0 0 1-9 8.3 9.5 9.5 0 0 1-2.8-.5L4 21l1.6-4.3a8.1 8.1 0 0 1-1.6-5A8.3 8.3 0 0 1 12.3 3.5a8.4 8.4 0 0 1 8.2 8Z" />
+    </Svg>
+  );
+}
+
 export function Droplet(props: IconProps) {
   return (
     <Svg {...props}>
