@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow, noarchive" />
+  <title>Sign In | Operations Console</title>
+  <link rel="stylesheet" href="/css/tokens.css" />
+  <link rel="stylesheet" href="/css/base.css" />
+  <link rel="stylesheet" href="/css/components.css" />
+  <link rel="stylesheet" href="/css/sections.css" />
+</head>
+<body class="section-void" style="min-height:100vh; display:flex; align-items:center; justify-content:center; padding:1.5rem;">
+  <main class="card-dark" style="width:min(440px, 100%); padding:2.25rem; border-top:4px solid var(--color-red-primary);">
+    <span class="eyebrow">Restricted Access</span>
+    <h1 class="heading-display" style="font-size:2rem; margin-bottom:0.5rem;">Operations <span class="text-red-on-dark">Sign In</span></h1>
+    <p style="font-size:var(--text-sm); color:var(--color-white-dim); margin-bottom:1.5rem;">
+      Authorized personnel only. Sessions use HttpOnly SameSite=Strict cookies.
+    </p>
+
+    <form id="ops-login-form" class="form-grid" style="gap:1rem;">
+      <div class="field">
+        <label class="field-label" for="ops-email">Email</label>
+        <input id="ops-email" class="input input-dark" type="email" autocomplete="username" required />
+      </div>
+      <div class="field">
+        <label class="field-label" for="ops-password">Password</label>
+        <input id="ops-password" class="input input-dark" type="password" autocomplete="current-password" required />
+      </div>
+      <div id="ops-error" class="notice-box notice-box-dark hidden" role="alert"></div>
+      <button type="submit" id="ops-submit" class="btn btn-primary btn-lg btn-angled" style="width:100%; margin-top:0.4rem;">
+        Sign In
+      </button>
+    </form>
+  </main>
+
+  <script>
+    // Populated server-side from FIREBASE_* env vars; {} when Firebase Auth is not configured.
+    const firebaseConfig = __FIREBASE_WEB_CONFIG__;
+    const form = document.getElementById('ops-login-form');
+    const errBox = document.getElementById('ops-error');
+    const submitBtn = document.getElementById('ops-submit');
+
+    function showError(message) {
+      errBox.textContent = message;
+      errBox.classList.remove('hidden');
+      submitBtn.disabled = false;
+      submitBtn.textContent = 'Sign In';
+    }
+
+    async function getIdToken(email, password) {
+      if (!firebaseConfig.apiKey) return null;
+      const version = '11.6.0';
+      const [appMod, authMod] = await Promise.all([
+        import(`https://www.gstatic.com/firebasejs/${version}/firebase-app.js`),
+        import(`https://www.gstatic.com/firebasejs/${version}/firebase-auth.js`),
+      ]);
+      const app = appMod.getApps().length ? appMod.getApp() : appMod.initializeApp(firebaseConfig);
+      const auth = authMod.getAuth(app);
+      const cred = await authMod.signInWithEmailAndPassword(auth, email, password);
+      return cred.user.getIdToken();
+    }
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      errBox.classList.add('hidden');
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Signing In...';
+      try {
+        const email = document.getElementById('ops-email').value.trim();
+        const password = document.getElementById('ops-password').value;
+        const body = { email, password };
+        // When Firebase Auth is enabled, exchange credentials for an ID token client-side
+        // so the backend can mint a Firebase session cookie. If the Web SDK cannot be
+        // loaded (e.g. restricted network), the backend falls back to Firebase's REST API.
+        if (firebaseConfig.apiKey) {
+          try {
+            body.idToken = await getIdToken(email, password);
+          } catch (sdkErr) {
+            const code = String(sdkErr?.code || '');
+            if (!code.startsWith('auth/')) {
+              // SDK load failure: let the backend attempt REST sign-in.
+              body.idToken = undefined;
+            } else {
+              showError('Invalid credentials.');
+              return;
+            }
+          }
+        }
+        const res = await fetch('/api/v1/admin/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'same-origin',
+          body: JSON.stringify(body),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          showError(data?.error?.message || 'Invalid credentials.');
+          return;
+        }
+        window.location.href = data.redirectTo || '__ADMIN_PATH__/dashboard';
+      } catch {
+        showError('Network error. Please try again.');
+      }
+    });
+  </script>
+</body>
+</html>

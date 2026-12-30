@@ -1,0 +1,792 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>F1 Water Wash — Project Documentation v1.4</title>
+  <style>
+    @page {
+      size: A4;
+      margin: 16mm 14mm 18mm 14mm;
+      @bottom-left {
+        content: "F1 Water Wash  |  Project Documentation v1.4  |  29 December 2026";
+        font-family: "Segoe UI", Arial, sans-serif;
+        font-size: 7.5pt;
+        color: #59595f;
+        border-top: 1px solid #d4d4d4;
+        padding-top: 4pt;
+        white-space: nowrap;
+      }
+      @bottom-right {
+        content: "Page " counter(page) " of " counter(pages);
+        font-family: "Segoe UI", Arial, sans-serif;
+        font-size: 7.5pt;
+        font-weight: 700;
+        color: #0c0c0d;
+        border-top: 1px solid #d4d4d4;
+        padding-top: 4pt;
+        white-space: nowrap;
+      }
+    }
+
+    @page :first {
+      margin: 0;
+      @bottom-left { content: none; }
+      @bottom-right { content: none; }
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Segoe UI", "Inter", Arial, sans-serif;
+      font-size: 9.5pt;
+      line-height: 1.48;
+      color: #1a1a1d;
+      background: #ffffff;
+    }
+
+    /* --- COVER PAGE --- */
+    .cover {
+      width: 210mm;
+      height: 297mm;
+      background: #0c0c0d;
+      color: #ffffff;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      overflow: hidden;
+      page-break-after: always;
+    }
+
+    .curb-stripe {
+      height: 10mm;
+      width: 100%;
+      background: repeating-linear-gradient(
+        -58deg,
+        #d9141c 0px,
+        #d9141c 22px,
+        #ffffff 22px,
+        #ffffff 44px
+      );
+    }
+
+    .curb-stripe-thin {
+      height: 4mm;
+    }
+
+    .cover-hero-img {
+      position: relative;
+      height: 108mm;
+      width: 100%;
+      overflow: hidden;
+      background: #050505;
+    }
+
+    .cover-hero-img img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      filter: contrast(1.06) brightness(0.86);
+    }
+
+    .cover-hero-fade {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(12,12,13,0.45) 0%, rgba(12,12,13,0.05) 40%, rgba(12,12,13,0.98) 100%);
+    }
+
+    .cover-body {
+      padding: 12mm 16mm 10mm 16mm;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .cover-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 10mm;
+    }
+
+    .cover-brand-label {
+      font-size: 9.5pt;
+      font-weight: 800;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: #ff333b;
+    }
+
+    .cover-title {
+      font-size: 38pt;
+      font-weight: 900;
+      line-height: 0.96;
+      letter-spacing: 0.015em;
+      text-transform: uppercase;
+      margin: 0 0 5mm 0;
+    }
+
+    .cover-title span {
+      color: #ff333b;
+    }
+
+    .cover-subtitle {
+      font-size: 13pt;
+      color: #d4d4d4;
+      font-weight: 500;
+      margin: 0 0 9mm 0;
+      max-width: 145mm;
+    }
+
+    .cover-meta {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 8mm;
+      background: #141416;
+      border: 1px solid #303036;
+    }
+
+    .cover-meta td {
+      padding: 10px 14px;
+      border-right: 1px solid #303036;
+      vertical-align: top;
+      width: 25%;
+    }
+
+    .cover-meta td:last-child {
+      border-right: none;
+    }
+
+    .meta-k {
+      font-size: 7.5pt;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: #ff333b;
+      font-weight: 800;
+      margin-bottom: 3px;
+    }
+
+    .meta-v {
+      font-size: 10pt;
+      font-weight: 700;
+      color: #ffffff;
+    }
+
+    .cover-callout {
+      border-left: 4px solid #d9141c;
+      background: #1a1a1d;
+      padding: 11px 15px;
+      font-size: 9pt;
+      color: #e5e5e5;
+    }
+
+    .cover-foot {
+      padding: 5mm 16mm;
+      font-size: 7.5pt;
+      color: #a8a8a8;
+      display: flex;
+      justify-content: space-between;
+      border-top: 1px solid #26262b;
+    }
+
+    /* --- CONTENT SECTIONS --- */
+    h1.sec-title {
+      font-size: 13.8pt;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+      color: #0c0c0d;
+      border-bottom: 2.5px solid #0c0c0d;
+      padding-bottom: 2px;
+      margin: 10pt 0 5pt 0;
+      break-after: avoid;
+    }
+
+    h1.sec-title .num {
+      color: #d9141c;
+      margin-right: 6px;
+    }
+
+    h2.sub-title {
+      font-size: 10.5pt;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #b30f16;
+      margin: 10pt 0 4pt 0;
+      break-after: avoid;
+    }
+
+    p {
+      margin: 0 0 6pt 0;
+    }
+
+    ul {
+      margin: 3pt 0 7pt 0;
+      padding-left: 16pt;
+    }
+
+    li {
+      margin-bottom: 2.8pt;
+    }
+
+    table.doc-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 6pt 0 10pt 0;
+      font-size: 8.6pt;
+      break-inside: auto;
+    }
+
+    table.doc-table thead {
+      display: table-header-group;
+    }
+
+    table.doc-table tr {
+      break-inside: avoid;
+    }
+
+    table.doc-table th {
+      background: #0c0c0d;
+      color: #ffffff;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      font-size: 7.7pt;
+      text-align: left;
+      padding: 6px 9px;
+      border-bottom: 2px solid #d9141c;
+    }
+
+    table.doc-table td {
+      padding: 4.5px 8px;
+      border-bottom: 1px solid #dedee2;
+      vertical-align: top;
+    }
+
+    table.doc-table tbody tr:nth-child(even) {
+      background: #f6f6f6;
+    }
+
+    .callout {
+      border-left: 4px solid #d9141c;
+      background: #fff1f1;
+      border-top: 1px solid #f5c2c4;
+      border-right: 1px solid #f5c2c4;
+      border-bottom: 1px solid #f5c2c4;
+      padding: 8px 12px;
+      margin: 7pt 0 9pt 0;
+      font-size: 8.8pt;
+      break-inside: avoid;
+    }
+
+    .callout-dark {
+      border-left: 4px solid #d9141c;
+      background: #0c0c0d;
+      color: #ffffff;
+      padding: 8px 12px;
+      margin: 7pt 0 9pt 0;
+      font-size: 8.8pt;
+      break-inside: avoid;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 1.5px 6px;
+      font-size: 7pt;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      border-radius: 2px;
+    }
+
+    .badge-red { background: #d9141c; color: #ffffff; }
+    .badge-dark { background: #0c0c0d; color: #ffffff; }
+
+    /* Swatches */
+    .swatch-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 7px;
+      margin: 7pt 0 10pt 0;
+      break-inside: avoid;
+    }
+
+    .swatch {
+      border: 1px solid #d4d4d4;
+      overflow: hidden;
+      font-size: 7.4pt;
+    }
+
+    .swatch-color {
+      height: 16px;
+    }
+
+    .swatch-info {
+      padding: 5px 7px;
+      background: #ffffff;
+    }
+
+    .swatch-hex {
+      font-family: "Cascadia Code", Consolas, monospace;
+      font-weight: 800;
+      color: #0c0c0d;
+    }
+
+    .swatch-name {
+      color: #59595f;
+      font-size: 6.9pt;
+    }
+
+    /* Visual gallery row in PDF */
+    .media-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin: 5pt 0 8pt 0;
+      break-inside: avoid;
+    }
+
+    .media-card {
+      border: 1px solid #d4d4d4;
+      background: #0c0c0d;
+      color: #ffffff;
+      overflow: hidden;
+    }
+
+    .media-card img {
+      width: 100%;
+      height: 26mm;
+      object-fit: cover;
+      display: block;
+    }
+
+    .media-cap {
+      padding: 4px 5px;
+      font-size: 6.4pt;
+      line-height: 1.25;
+      color: #d4d4d4;
+    }
+
+    .media-cap strong {
+      color: #ffffff;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .page-break {
+      page-break-before: always;
+    }
+
+    .flow-strip {
+      background: #0c0c0d;
+      color: #ffffff;
+      padding: 9px 12px;
+      border-left: 4px solid #d9141c;
+      font-size: 8.5pt;
+      font-weight: 700;
+      margin: 6pt 0 9pt 0;
+      break-inside: avoid;
+    }
+
+    .flow-strip span.arrow {
+      color: #ff333b;
+      padding: 0 3px;
+    }
+
+    code {
+      font-family: "Cascadia Code", Consolas, monospace;
+      font-size: 8pt;
+      background: #f0f0f2;
+      padding: 1px 4px;
+      border-radius: 2px;
+    }
+
+    .callout-dark code,
+    .cover-callout code {
+      background: #2b2b30;
+      color: #ffffff;
+      padding: 1px 5px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ========================== PAGE 1: COVER ========================== -->
+  <section class="cover">
+    <div class="curb-stripe curb-stripe-thin"></div>
+
+    <div class="cover-hero-img">
+      <img src="../assets/images/car-wash.jpg" alt="Unbranded crimson sports car doorstep wash preview" />
+      <div class="cover-hero-fade"></div>
+    </div>
+
+    <div class="cover-body">
+      <div class="cover-brand">
+        <svg width="38" height="38" viewBox="0 0 40 40" fill="none">
+          <path d="M8 5H37L31 35H2L8 5Z" fill="#d9141c"/>
+          <path d="M12.5 14L27.5 14L26.2 18.2H16.6L15.7 21.2H23.8L22.5 25.2H14.5L13.1 29.8H8.6L12.5 14Z" fill="#ffffff"/>
+          <path d="M29.4 13.5C30.8 15.8 31.6 17.5 31.6 19.1C31.6 20.8 30.2 22.1 28.5 22.1C26.8 22.1 25.4 20.8 25.4 19.1C25.4 17.5 26.2 15.8 27.6 13.5C28 12.8 29 12.8 29.4 13.5Z" fill="#0c0c0d"/>
+        </svg>
+        <span class="cover-brand-label">Doorstep Car &amp; Bike Washing Service</span>
+      </div>
+
+      <h1 class="cover-title">F1 <span>Water Wash</span></h1>
+      <p class="cover-subtitle">
+        Updated Website, Booking System &amp; Red/White/Black Design Specification — Project Documentation
+      </p>
+
+      <table class="cover-meta">
+        <tr>
+          <td>
+            <div class="meta-k">Version</div>
+            <div class="meta-v">1.4 (Updated)</div>
+          </td>
+          <td>
+            <div class="meta-k">Updated Date</div>
+            <div class="meta-v">29 December 2026</div>
+          </td>
+          <td>
+            <div class="meta-k">Visual Palette</div>
+            <div class="meta-v">Red / White / Black</div>
+          </td>
+          <td>
+            <div class="meta-k">Initial Area</div>
+            <div class="meta-v">Velachery, Chennai</div>
+          </td>
+        </tr>
+      </table>
+
+      <div class="cover-callout">
+        <strong>What Changed in v1.4:</strong> Updated design direction from legacy navy/blue/teal to a strict high-contrast <strong>Red, White &amp; Black</strong> motorsport theme with semantic CSS tokens; established mandatory <strong>third-party logo removal</strong> policy (replacing trademark marks with an original placeholder monogram and 100% unbranded photography); resolved INR currency glyph rendering (₹); and recorded the newly built interactive frontend prototype inside <code>c:\f1\</code>.
+      </div>
+    </div>
+
+    <div class="cover-foot">
+      <span>F1 Water Wash · Original Placeholder Branding · Zero Third-Party Logos</span>
+      <span>Document v1.4 · Confidential Project Plan</span>
+    </div>
+    <div class="curb-stripe"></div>
+  </section>
+
+  <!-- ========================== SECTION 1 & 2 ========================== -->
+  <h1 class="sec-title"><span class="num">01</span>Project Overview</h1>
+  <p>
+    F1 Water Wash is a doorstep vehicle-washing service launching in Velachery and nearby areas of Chennai. Customers use a mobile-first website to browse services, pick optional add-ons, provide vehicle and location details, request an appointment as a guest, and track status. An administrator manages services, live pricing, slot availability, customer communication, and booking approvals.
+  </p>
+
+  <h2 class="sub-title">Project Goals</h2>
+  <ul>
+    <li>Enable fast guest bookings for car or bike washes without requiring customer account creation.</li>
+    <li>Allow the admin to review capacity, contact the customer manually, and approve or reject bookings.</li>
+    <li>Keep service names and prices fully controllable from the Admin Dashboard without source-code edits.</li>
+    <li>Communicate upfront that customers provide water access while equipment runs on battery power (no electricity needed).</li>
+    <li>Deliver a strict red, white, and black premium visual identity completely free of third-party company logos or trademarks.</li>
+    <li>Start with a free-first architecture; add paid messaging, map, or payment integrations only after approval.</li>
+  </ul>
+
+  <h2 class="sub-title">Current Business Assumptions</h2>
+  <table class="doc-table">
+    <thead>
+      <tr><th style="width:32%;">Item</th><th>Current Requirement</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><strong>Brand</strong></td><td>F1 Water Wash (original geometric placeholder monogram — zero external trademarks)</td></tr>
+      <tr><td><strong>Visual Theme</strong></td><td>Strict Red, White &amp; Black wet-asphalt motorsport aesthetic (replaced legacy navy/blue/teal)</td></tr>
+      <tr><td><strong>Service Model</strong></td><td>Doorstep / on-location car and bike washing</td></tr>
+      <tr><td><strong>Initial Service Area</strong></td><td>Velachery and nearby areas, Chennai; exact boundary to be finalized</td></tr>
+      <tr><td><strong>Working Hours</strong></td><td>7:00 AM to 8:00 PM</td></tr>
+      <tr><td><strong>Wash Duration</strong></td><td>Plan one hour per wash booking initially</td></tr>
+      <tr><td><strong>Booking Type</strong></td><td>Guest booking; no customer account required</td></tr>
+      <tr><td><strong>Booking Approval</strong></td><td>Admin approval required; a submitted request is not a confirmed appointment</td></tr>
+      <tr><td><strong>Payment Methods</strong></td><td>UPI and cash; initially tracked manually</td></tr>
+      <tr><td><strong>Initial Business Assets</strong></td><td>Final business phone number, final brand logo, and WhatsApp Business account pending setup</td></tr>
+    </tbody>
+  </table>
+
+  <h1 class="sec-title"><span class="num">02</span>Services and Pricing</h1>
+  <p>The first release offers normal car and normal bike water washes alongside vehicle-relevant optional add-ons.</p>
+  <table class="doc-table">
+    <thead>
+      <tr><th style="width:20%;">Category</th><th style="width:38%;">Service</th><th>Price</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Car</td><td><strong>Normal Car Water Wash</strong></td><td>Set by admin</td></tr>
+      <tr><td>Bike</td><td><strong>Normal Bike Water Wash</strong></td><td>Set by admin</td></tr>
+      <tr><td>Car / Bike</td><td>Foam Wash (Add-on)</td><td>Set by admin</td></tr>
+      <tr><td>Car</td><td>Dashboard Cleaning (Add-on)</td><td>Set by admin</td></tr>
+      <tr><td>Car</td><td>Vacuum Cleaning (Add-on)</td><td>Set by admin</td></tr>
+      <tr><td>Bike</td><td>Chain Lubrication (Add-on)</td><td>Set by admin</td></tr>
+    </tbody>
+  </table>
+
+  <div class="callout">
+    <strong>Pricing Rule (Updated INR Notation):</strong> All prices, including Normal Car Water Wash and Normal Bike Water Wash, must be controlled through the Admin Dashboard. Earlier illustrative <strong>₹250</strong> figures were examples only and are <strong>not</strong> fixed prices.
+  </div>
+
+  <ul>
+    <li>Admin can add, edit, activate, or archive services and update prices without code changes.</li>
+    <li>The website displays the latest active prices immediately (showing <em>"Set by admin"</em> whenever a price is unset).</li>
+    <li>The backend recalculates and validates totals upon booking submission — never trusting browser-submitted totals.</li>
+    <li>Each booking stores an immutable snapshot of selected service names and prices; later rate changes never alter historical bookings.</li>
+    <li>Services referenced by historical bookings are deactivated/archived rather than permanently deleted.</li>
+  </ul>
+
+  <h1 class="sec-title"><span class="num">03</span>Customer Requirements Before the Wash</h1>
+  <div class="callout-dark">
+    <div style="margin-bottom:4px;"><span class="badge badge-red">Water Required</span> &nbsp;<strong>Customer must provide access to a suitable water connection</strong> at the service location.</div>
+    <div><span class="badge" style="background:#fff;color:#0c0c0d;">No Electricity Needed</span> &nbsp;<strong>Electricity is not required.</strong> F1 Water Wash equipment operates on battery power.</div>
+  </div>
+  <ul>
+    <li>Display both requirements clearly on the Home page requirement strip, FAQ section, and final Booking review checkbox.</li>
+    <li>Include dedicated booking instruction fields for house/apartment, floor, access details, water tap location, and landmark.</li>
+    <li>Verify practical vehicle access and water availability during manual confirmation call/message.</li>
+  </ul>
+
+  <!-- ========================== SECTION 4 & 5 ========================== -->
+  <h1 class="sec-title page-break"><span class="num">04</span>Customer Website Structure</h1>
+  <table class="doc-table">
+    <thead>
+      <tr><th style="width:26%;">Page / Section</th><th>Contents and Behaviour</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><strong>Home</strong></td><td>Brand header &amp; navigation; dramatic unbranded wet-asphalt hero; prominent Book Now &amp; Track Booking CTAs; water/electricity requirement strip; services grid; how it works; before/after gallery; why choose us; service area; FAQs; footer.</td></tr>
+      <tr><td><strong>Services</strong></td><td>Car &amp; bike filterable catalog, descriptions, active admin-set prices, and optional add-ons feeding directly into the booking flow.</td></tr>
+      <tr><td><strong>Booking Wizard</strong></td><td>5-step guest flow: Vehicle → Services &amp; Add-ons → Customer Details &amp; Location Pin → Date &amp; Live Slot Grid → Payment Preference &amp; Water Requirement Review.</td></tr>
+      <tr><td><strong>Location Selection</strong></td><td>Manual address entry, browser GPS option, interactive pin adjustment (offline grid in prototype; Leaflet + compliant tile provider in production), landmark &amp; access notes.</td></tr>
+      <tr><td><strong>Available Slots</strong></td><td>Displays Open, Pending count, Booked/Full, and Admin-Blocked slots for the selected date. Availability comes from backend in production.</td></tr>
+      <tr><td><strong>Booking Confirmation</strong></td><td>Shows generated Booking Reference, lookup mobile number, locked service &amp; price snapshot, requested slot, and <strong>Pending Approval</strong> status.</td></tr>
+      <tr><td><strong>Track Booking</strong></td><td>Requires <strong>Booking Reference + Mobile Number</strong> to display status timeline, snapshot summary, and Cancellation / Rescheduling request forms.</td></tr>
+      <tr><td><strong>Gallery</strong></td><td>Interactive draggable Before &amp; After comparison slider plus car/bike filterable showcase using strictly unbranded photography.</td></tr>
+      <tr><td><strong>FAQ</strong></td><td>Expandable accordion prioritizing water connection, battery-powered gear, wash duration, approval process, guest booking, and payment rules.</td></tr>
+      <tr><td><strong>About &amp; Contact</strong></td><td>Service overview, Velachery coverage zone, working hours, placeholder phone/WhatsApp slots ready to swap at launch.</td></tr>
+      <tr><td><strong>Policy Pages / Modals</strong></td><td>Draft Privacy Policy, Terms &amp; Conditions, Cancellation &amp; Rescheduling Policy, and Refund Policy accessible from footer.</td></tr>
+    </tbody>
+  </table>
+
+  <h1 class="sec-title"><span class="num">05</span>Customer Booking Journey</h1>
+  <div class="flow-strip">
+    Home <span class="arrow">→</span> Select Vehicle <span class="arrow">→</span> Select Services <span class="arrow">→</span> Enter Details &amp; Pin Location <span class="arrow">→</span> Pick Date/Time <span class="arrow">→</span> Payment (UPI/Cash) <span class="arrow">→</span> Submit Request <span class="arrow">→</span> Admin Contacts Customer <span class="arrow">→</span> Admin Approves / Rejects
+  </div>
+
+  <h2 class="sub-title">Booking Form Fields</h2>
+  <ul>
+    <li>Customer name and 10-digit mobile number; vehicle type (car or bike), model, and optional registration number.</li>
+    <li>One vehicle per booking recommended for first release (final confirmation pending).</li>
+    <li>Selected base wash and optional add-ons; preferred date and one-hour time slot.</li>
+    <li>House/apartment address, landmark, saved map pin latitude/longitude, and water/entry instructions.</li>
+    <li>Payment method preference (UPI or Cash — tracked manually) and mandatory water-access acknowledgement.</li>
+  </ul>
+
+  <h2 class="sub-title">Location, Map &amp; Slot Capacity Rules</h2>
+  <ul>
+    <li>Save confirmed address and lat/lng coordinates so admin can open a navigation link directly.</li>
+    <li>Browser GPS requires user permission and HTTPS in production; manual address entry always remains available as fallback.</li>
+    <li>Public OpenStreetMap tiles and geocoding APIs carry usage policies and rate limits — verify terms and caching prior to launch.</li>
+    <li>Pending requests are <strong>not</strong> confirmed appointments and do not consume confirmed capacity unless admin holds them.</li>
+    <li>Capacity is re-checked server-side when admin approves a booking to prevent overlapping appointments.</li>
+  </ul>
+
+  <!-- ========================== SECTION 6, 7 & 8 ========================== -->
+  <h1 class="sec-title"><span class="num">06</span>Customer Communication &amp; Booking Confirmation</h1>
+  <p>Initial launch uses manual communication via phone dialler and WhatsApp chat links (no paid automated APIs required).</p>
+  <table class="doc-table">
+    <thead>
+      <tr><th style="width:28%;">Communication Status</th><th>Meaning</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><strong>Not Contacted</strong></td><td>Admin has not yet called or messaged the customer.</td></tr>
+      <tr><td><strong>Contacted</strong></td><td>Admin has initiated phone call or WhatsApp message.</td></tr>
+      <tr><td><strong>Awaiting Response</strong></td><td>Waiting for customer reply to confirm access, water, or time.</td></tr>
+      <tr><td><strong>Confirmed</strong></td><td>Appointment approved and final confirmation communicated to customer.</td></tr>
+    </tbody>
+  </table>
+
+  <h1 class="sec-title"><span class="num">07</span>Cancellation and Rescheduling</h1>
+  <ul>
+    <li><strong>Cancellation:</strong> Customer submits request in Track Booking (Reference + Mobile). Booking stays active until admin approves (releases slot, marks <em>Cancelled</em>) or rejects. Not permitted for completed, cancelled, or rejected bookings.</li>
+    <li><strong>Rescheduling:</strong> Customer requests new date/time. Admin verifies slot capacity before approving. Original slot stays active until approved.</li>
+    <li>Exact cancellation cutoff window, refund conditions, and reschedule limits remain pending business sign-off.</li>
+  </ul>
+
+  <h1 class="sec-title"><span class="num">08</span>Frequently Asked Questions — Initial Content</h1>
+  <table class="doc-table">
+    <thead>
+      <tr><th style="width:36%;">Question</th><th>Answer</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Do I need to provide water?</td><td>Yes. Customers must provide access to a suitable water connection at the washing location.</td></tr>
+      <tr><td>Do I need to provide electricity?</td><td>No. Our washing equipment operates using battery power.</td></tr>
+      <tr><td>How long does a wash take?</td><td>Plan approximately one hour per wash booking initially.</td></tr>
+      <tr><td>Is my booking confirmed immediately?</td><td>No. Your request stays Pending Approval until the F1 Water Wash admin reviews and approves it.</td></tr>
+      <tr><td>Can I book without creating an account?</td><td>Yes. Book as a guest and track using Booking Reference + Mobile Number.</td></tr>
+      <tr><td>Can I request cancellation or rescheduling?</td><td>Yes. Submit through Track Booking; admin approval is required.</td></tr>
+      <tr><td>Which payment methods are available?</td><td>UPI and cash initially, recorded manually by admin.</td></tr>
+    </tbody>
+  </table>
+
+  <!-- ========================== SECTION 9 & 10 ========================== -->
+  <h1 class="sec-title page-break"><span class="num">09</span>Admin Dashboard</h1>
+  <p>In production, the Admin Dashboard is a protected area restricted strictly to authorized administrators. An interactive client-side preview is included in the v1.4 frontend prototype under <strong>Admin Preview</strong>.</p>
+  <table class="doc-table">
+    <thead>
+      <tr><th style="width:28%;">Admin Section</th><th>Functions</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><strong>Overview</strong></td><td>Today's bookings, pending requests, confirmed appointments, completed washes, upcoming schedule, and paid snapshot revenue summary.</td></tr>
+      <tr><td><strong>Booking Management</strong></td><td>View customer, vehicle, services, address &amp; pin; approve, reject, reschedule, cancel, and update progress.</td></tr>
+      <tr><td><strong>Customer Communication</strong></td><td>Manual WhatsApp chat link, phone call action, communication status tracker, and internal admin notes.</td></tr>
+      <tr><td><strong>Service &amp; Pricing</strong></td><td>Add/edit services, descriptions, categories, images &amp; live prices; activate or archive offerings.</td></tr>
+      <tr><td><strong>Calendar &amp; Availability</strong></td><td>Working hours, 1-hour duration, slot capacity, block/unblock individual slots or whole dates.</td></tr>
+      <tr><td><strong>Cancellation &amp; Rescheduling</strong></td><td>Review pending customer requests, approve or reject with capacity re-check and notes.</td></tr>
+      <tr><td><strong>Payment Tracking</strong></td><td>Track UPI/cash preference, Paid/Unpaid toggle, and payment reference or note.</td></tr>
+      <tr><td><strong>Gallery &amp; FAQ Management</strong></td><td>Add, edit, reorder, or remove unbranded before/after images and FAQ entries.</td></tr>
+      <tr><td><strong>Reports &amp; Backup Export</strong></td><td>Daily/monthly revenue, popular services, car vs. bike split, cancellations, and downloadable JSON/CSV backup exports.</td></tr>
+    </tbody>
+  </table>
+  <p style="font-size:8.4pt;"><strong>Booking Status Lifecycle:</strong> <span class="badge badge-dark">Pending</span> <span class="badge badge-dark">Confirmed</span> <span class="badge badge-red">Cancellation Requested</span> <span class="badge badge-dark">Cancelled</span> <span class="badge badge-red">Rejected</span> <span class="badge badge-dark">In Progress</span> <span class="badge badge-dark">Completed</span></p>
+
+  <h1 class="sec-title"><span class="num">10</span>Technical Architecture</h1>
+  <table class="doc-table">
+    <thead>
+      <tr><th style="width:26%;">Layer</th><th>Current Prototype (v1.4)</th><th>Planned Production Stack</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><strong>Frontend</strong></td><td>Zero-build semantic HTML5, modular CSS design tokens, native ES Modules (<code>c:\f1\</code>)</td><td>Keep modular frontend OR migrate cleanly to Next.js, React, TypeScript &amp; Tailwind CSS</td></tr>
+      <tr><td><strong>Map UI</strong></td><td>Offline interactive Velachery coordinate pin grid + browser GPS capture</td><td>Leaflet with policy-compliant OpenStreetMap/commercial tiles &amp; geocoding</td></tr>
+      <tr><td><strong>Backend</strong></td><td>Simulated client-side store (<code>js/store.js</code> via <code>localStorage</code>)</td><td>Python FastAPI REST API validating active services, prices, capacity &amp; state rules</td></tr>
+      <tr><td><strong>Database</strong></td><td>JSON demo state with export/reset</td><td>PostgreSQL with SQLAlchemy ORM &amp; Alembic migrations</td></tr>
+      <tr><td><strong>Security</strong></td><td>Reference + Mobile lookup verification; no external tracking or scripts</td><td>Hashed admin auth, protected routes, strict input validation, HTTPS, scheduled backups</td></tr>
+    </tbody>
+  </table>
+  <p><strong>Planned Database Tables:</strong> <code>admin_users</code>, <code>service_categories</code>, <code>services</code>, <code>bookings</code>, <code>booking_items</code> (price snapshots), <code>cancellation_requests</code>, <code>payments</code>, <code>availability</code>, <code>admin_activity_log</code>, and <code>business_settings</code>.</p>
+
+  <!-- ========================== SECTION 11, 12 & 13 ========================== -->
+  <h1 class="sec-title"><span class="num">11</span>Development Phases</h1>
+  <table class="doc-table">
+    <thead>
+      <tr><th style="width:24%;">Phase</th><th>Scope</th><th style="width:18%;">Status (v1.4)</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><strong>1. Frontend &amp; Design</strong></td><td>Red/white/black design tokens, responsive UI, unbranded photography, services, gallery slider, FAQ, 5-step booking wizard, Track Booking, Admin Preview.</td><td><span class="badge badge-dark">Prototype Done</span></td></tr>
+      <tr><td><strong>2. Backend &amp; Database</strong></td><td>FastAPI, PostgreSQL, admin login, service/pricing CRUD, booking/cancellation schemas.</td><td>Planned</td></tr>
+      <tr><td><strong>3. Booking &amp; Scheduling</strong></td><td>Server-side availability, atomic capacity re-checks, approval/rejection, reschedule flow.</td><td>Planned</td></tr>
+      <tr><td><strong>4. Comms &amp; Payments</strong></td><td>Manual WhatsApp/call links, contact logs, UPI/cash manual tracking.</td><td>Planned</td></tr>
+      <tr><td><strong>5. Testing &amp; Launch</strong></td><td>Device/browser QA, security audit, HTTPS deployment, backups &amp; monitoring.</td><td>Planned</td></tr>
+    </tbody>
+  </table>
+
+  <h1 class="sec-title"><span class="num">12</span>Items Still to Be Finalized</h1>
+  <ul>
+    <li>Final official F1 Water Wash brand logo (replacing the clean geometric placeholder monogram) and final production photography.</li>
+    <li>Official business phone number, email address, and WhatsApp Business account.</li>
+    <li>Exact service area boundary and supported Chennai localities beyond core Velachery.</li>
+    <li>Final base wash and add-on prices (configured through Admin Dashboard).</li>
+    <li>Simultaneous wash capacity, slot intervals, and same-day booking cutoff time.</li>
+    <li>Single-vehicle vs. multi-vehicle booking rule; cancellation cutoff, refund rules, and reschedule limits.</li>
+    <li>Map tile/geocoding provider selection and production rate limits/costs.</li>
+    <li>Whether expense &amp; profit tracking ships in Release 1 or shortly after launch.</li>
+  </ul>
+
+  <h1 class="sec-title"><span class="num">13</span>Future Enhancements (Post-Release)</h1>
+  <ul>
+    <li>Monthly wash packages &amp; subscriptions; loyalty points, referral rewards &amp; promotional offers.</li>
+    <li>Staff accounts, worker assignment &amp; multi-team scheduling.</li>
+    <li>Automated WhatsApp API notifications after account setup &amp; cost approval.</li>
+    <li>Online payment gateway &amp; automated payment reconciliation; optional customer accounts with saved vehicles.</li>
+    <li>Expansion to additional Chennai service areas.</li>
+  </ul>
+
+  <!-- ========================== SECTION 14: UPDATED DESIGN DIRECTION ========================== -->
+  <h1 class="sec-title page-break"><span class="num">14</span>Updated Design Direction &amp; Brand Removal Policy</h1>
+  <p>
+    Version 1.4 replaces the earlier v1.3 navy/blue/teal palette with a dramatic, high-contrast <strong>Red, White, and Black</strong> motorsport visual language inspired by rain-slick wet asphalt, trackside red-and-white curb stripes, and studio automotive rim lighting.
+  </p>
+
+  <h2 class="sub-title">Strict Red, White &amp; Black Design Tokens (<code>css/tokens.css</code>)</h2>
+  <div class="swatch-grid">
+    <div class="swatch">
+      <div class="swatch-color" style="background:#050505;"></div>
+      <div class="swatch-info"><div class="swatch-hex">#050505</div><div class="swatch-name">Obsidian Void</div></div>
+    </div>
+    <div class="swatch">
+      <div class="swatch-color" style="background:#0c0c0d;"></div>
+      <div class="swatch-info"><div class="swatch-hex">#0C0C0D</div><div class="swatch-name">Wet Asphalt Base</div></div>
+    </div>
+    <div class="swatch">
+      <div class="swatch-color" style="background:#1a1a1d;"></div>
+      <div class="swatch-info"><div class="swatch-hex">#1A1A1D</div><div class="swatch-name">Elevated Surface</div></div>
+    </div>
+    <div class="swatch">
+      <div class="swatch-color" style="background:#d9141c;"></div>
+      <div class="swatch-info"><div class="swatch-hex">#D9141C</div><div class="swatch-name">Racing Crimson (5.3:1 AA)</div></div>
+    </div>
+    <div class="swatch">
+      <div class="swatch-color" style="background:#b30f16;"></div>
+      <div class="swatch-info"><div class="swatch-hex">#B30F16</div><div class="swatch-name">Hover Red (7.0:1)</div></div>
+    </div>
+    <div class="swatch">
+      <div class="swatch-color" style="background:#ff333b;"></div>
+      <div class="swatch-info"><div class="swatch-hex">#FF333B</div><div class="swatch-name">Dark-BG Accent (>5.6:1)</div></div>
+    </div>
+    <div class="swatch">
+      <div class="swatch-color" style="background:#fff1f1; border-bottom:1px solid #e2e2e2;"></div>
+      <div class="swatch-info"><div class="swatch-hex">#FFF1F1</div><div class="swatch-name">Soft Red Notice Wash</div></div>
+    </div>
+    <div class="swatch">
+      <div class="swatch-color" style="background:#ffffff; border-bottom:1px solid #e2e2e2;"></div>
+      <div class="swatch-info"><div class="swatch-hex">#FFFFFF</div><div class="swatch-name">Stark Highlight White</div></div>
+    </div>
+  </div>
+
+  <div class="callout">
+    <strong>Mandatory Third-Party Brand Removal (Critical):</strong> Design reference images included third-party motorsport trademarks and sponsor decals (official stylized F1 mark, racing team liveries, tire/oil/tech/apparel sponsors). <strong>Zero third-party logos, wordmarks, trademarks, or URLs</strong> are included anywhere in the website codebase or imagery. Our header uses an original slanted geometric monogram paired with a water droplet placeholder in <code>js/icons.js</code>.
+  </div>
+
+  <h2 class="sub-title">Generated Unbranded Visual Assets (<code>assets/images/</code>)</h2>
+  <div class="media-grid">
+    <div class="media-card">
+      <img src="../assets/images/car-wash.jpg" alt="Crimson car rinse" />
+      <div class="media-cap"><strong>car-wash.jpg</strong> — Hero &amp; Car Water Wash (red/white curb stripes, zero logos)</div>
+    </div>
+    <div class="media-card">
+      <img src="../assets/images/bike-wash.jpg" alt="Sport bike wet asphalt" />
+      <div class="media-cap"><strong>bike-wash.jpg</strong> — Bike Water Wash &amp; Chain Lube (wet asphalt, zero decals)</div>
+    </div>
+    <div class="media-card">
+      <img src="../assets/images/foam-wash.jpg" alt="Matte black car snow foam" />
+      <div class="media-cap"><strong>foam-wash.jpg</strong> — Foam Wash Add-on (white snow foam, crimson rim light)</div>
+    </div>
+    <div class="media-card">
+      <img src="../assets/images/before-after.jpg" alt="Split paintwork macro" />
+      <div class="media-cap"><strong>before-after.jpg</strong> — Macro Paint Split Comparison (dusty vs. mirror gloss)</div>
+    </div>
+  </div>
+
+  <h2 class="sub-title">UX &amp; Accessibility Highlights</h2>
+  <ul>
+    <li><strong>Alternating Surface Rhythm:</strong> Deep obsidian dark hero &amp; gallery bands alternate with stark white services &amp; FAQ sections, bridged by thin red-and-white diagonal curb dividers.</li>
+    <li><strong>WCAG-Friendly Contrast:</strong> White text on <code>#D9141C</code> exceeds 5.2:1; dark-section red accents use <code>#FF333B</code> (&gt;5.6:1 on <code>#0C0C0D</code>).</li>
+    <li><strong>Keyboard &amp; Screen Reader Ready:</strong> Skip link, visible focus rings, semantic landmarks, <code>aria-expanded</code> accordion/drawer states, Escape-to-close modals, and reduced-motion media query support.</li>
+    <li><strong>Local Asset Swapping:</strong> Full customization map documented in <code>c:\f1\README.md</code>.</li>
+  </ul>
+
+  <!-- ========================== SECTION 15: PROJECT STATUS ========================== -->
+  <h1 class="sec-title"><span class="num">15</span>Project Status (v1.4)</h1>
+  <div class="callout-dark">
+    <strong>Frontend Prototype Built &amp; Verified Locally · Backend Planned:</strong> This updated v1.4 specification accompanies the working, zero-dependency frontend website prototype created in <code>c:\f1\</code>. The interactive website demonstrates the red/white/black design system, unbranded automotive imagery, guest 5-step booking wizard, booking lookup with cancel/reschedule requests, draggable before/after gallery slider, and a browser-local Admin Dashboard preview. <strong>No live backend server, PostgreSQL database, real WhatsApp integration, or public production deployment exists yet.</strong>
+  </div>
+
+  <p style="margin-top:10pt; font-size:8pt; color:#59595f; text-align:right; text-transform:uppercase; letter-spacing:0.12em;">
+    End of Document · F1 Water Wash Project Documentation v1.4
+  </p>
+
+</body>
+</html>
