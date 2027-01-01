@@ -2,6 +2,7 @@ import "server-only";
 
 import crypto from "node:crypto";
 import fs from "node:fs/promises";
+import os from "node:os";
 import path from "node:path";
 import bcrypt from "bcryptjs";
 
@@ -35,11 +36,14 @@ import type {
   BookingStatus,
   Catalog,
   NextAvailableSlot,
-  PricingUpdateInput,
   PublicBookingSummary,
 } from "@/lib/types";
-import { groupForVehicle, VEHICLES } from "@/lib/vehicles";
-import type { BlockInput, CreateBookingInput } from "@/lib/validation";
+import { groupForVehicle } from "@/lib/vehicles";
+import type {
+  BlockInput,
+  CreateBookingInput,
+  PricingUpdateInput,
+} from "@/lib/validation";
 import { normalizePhone } from "@/lib/validation-helpers";
 import { ACTIVE_BOOKING_STATUSES, computeEarnings, toPublicBookingSummary } from "@/lib/store/shared";
 import { StoreError, type DataStore } from "@/lib/store/types";
@@ -62,7 +66,20 @@ interface LocalDb {
   counters: Record<string, number>;
 }
 
-const DB_DIR = path.join(process.cwd(), ".data");
+/**
+ * Local JSON fallback. Only durable on a normal long-running local server.
+ * On serverless hosts (Vercel/Lambda) the project directory is read-only, so
+ * writes go to the OS temp directory instead. That keeps previews functional
+ * but is per-instance and ephemeral — production persistence requires Supabase.
+ */
+const IS_SERVERLESS = Boolean(
+  process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME,
+);
+const DB_DIR =
+  process.env.F1_LOCAL_DATA_DIR?.trim() ||
+  (IS_SERVERLESS
+    ? path.join(os.tmpdir(), "f1-car-wash-data")
+    : path.join(process.cwd(), ".data"));
 const DB_PATH = path.join(DB_DIR, "local-db.json");
 
 const globalLock = globalThis as typeof globalThis & {

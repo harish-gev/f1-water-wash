@@ -48,8 +48,37 @@ export function zodErrorResponse(error: ZodError): NextResponse {
   return errorResponse("VALIDATION_ERROR", "Please check the highlighted fields.", 422, fields);
 }
 
+const STORE_ERROR_CODES = new Set<string>([
+  "SLOT_TAKEN",
+  "SLOT_BLOCKED",
+  "INVALID_PACKAGE",
+  "INVALID_ADDON",
+  "INVALID_VEHICLE",
+  "INVALID_DATE",
+  "INVALID_SLOT",
+  "BLOCK_EXISTS",
+  "NOT_FOUND",
+  "INTERNAL",
+]);
+
+/**
+ * `instanceof StoreError` is unreliable in bundled server output (the store
+ * module can be duplicated across route chunks), so also match by shape.
+ */
+function isStoreError(error: unknown): error is StoreError {
+  if (error instanceof StoreError) return true;
+  if (typeof error !== "object" || error === null) return false;
+  const candidate = error as { name?: unknown; code?: unknown; message?: unknown };
+  return (
+    candidate.name === "StoreError" &&
+    typeof candidate.code === "string" &&
+    STORE_ERROR_CODES.has(candidate.code) &&
+    typeof candidate.message === "string"
+  );
+}
+
 export function storeErrorResponse(error: unknown): NextResponse {
-  if (error instanceof StoreError) {
+  if (isStoreError(error)) {
     switch (error.code) {
       case "SLOT_TAKEN":
       case "SLOT_BLOCKED":

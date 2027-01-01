@@ -85,6 +85,8 @@ export const createBookingSchema = z
     ...detailsShape,
     vehicleType: vehicleTypeSchema,
     packageSlug: z.string().trim().min(1, "Choose a wash package").max(60),
+    bookingDate: z.string().regex(DATE_RE, "Choose a valid booking date"),
+    slotTime: z.string().regex(TIME_RE, "Choose a valid time slot"),
     addonSlugs: z
       .array(z.string().trim().min(1).max(60))
       .max(10, "Too many add-ons selected")
